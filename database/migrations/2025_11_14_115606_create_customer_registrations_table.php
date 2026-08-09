@@ -18,6 +18,7 @@ return new class extends Migration
             $table->string('phone');
             $table->string('country');
             $table->json('cities');
+            $table->json('categories');
             $table->timestamps();
         });
     }

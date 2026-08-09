@@ -3,12 +3,13 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Business extends Model
 {
-    use HasFactory, HasUuids;
+    use HasFactory, HasUuids, SoftDeletes;
 
     protected $table = 'businesses';
     protected $primaryKey = 'business_id';
@@ -32,9 +33,9 @@ class Business extends Model
         'status',
         'schedule',
         'social_media',
-        'tags',// destacado, nuevo, Descuento,Abierto, Cerrado,Evento,Popular,Trending
+        'tags',
         'lat',
-        'lng', // 👈 asegúrate de tener este campo si hay relación
+        'lng',
     ];
 
     protected $casts = [
@@ -44,7 +45,6 @@ class Business extends Model
         'schedule' => 'array',
         'lat' => 'float',
         'lng' => 'float',
-        'premium' => 'boolean',
     ];
 
     public function categoryRelation()
@@ -62,6 +62,61 @@ class Business extends Model
         return $this->belongsTo(Country::class, 'country_id');
     }
 
-    
+    public function businessBranches()
+    {
+        return $this->hasMany(BusinessBranches::class, 'business_id', 'business_id');
+    }
+    public function verifiedReviews()
+    {
+        return $this->hasMany(VerifiedReviewBusiness::class, 'business_id', 'business_id')
+            ->where('approved', true);
+    }
 
+    public function activeSubscription()
+    {
+        return $this->hasOne(
+            BusinessSubscriptions::class,
+            'business_id',
+            'business_id'
+        )
+            ->where('active', true)
+            ->where('ends_at', '>=', now());
+    }
+    
+    public function businessSubscription()
+    {
+        return $this->hasMany(
+            BusinessSubscriptions::class,
+            'business_id',
+            'business_id'
+        );
+    }
+public function latestSubscription()
+{
+    return $this->hasOne(
+        BusinessSubscriptions::class,
+        'business_id',
+        'business_id'
+    )
+        ->where('starts_at', '<=', now())
+        ->orderByDesc('ends_at');
+}
+    public function isPremium(): bool
+    {
+        return $this->activeSubscription !== null;
+    }
+
+    public function isFeatured(): bool
+    {
+        return $this->activeSubscription?->plan?->featured ?? false;
+    }
+
+        public function branches()
+    {
+        return $this->hasMany(
+            BusinessBranches::class,
+            'business_id',   // FK en business_branches
+            'business_id'    // PK en businesses
+        );
+    }
 }

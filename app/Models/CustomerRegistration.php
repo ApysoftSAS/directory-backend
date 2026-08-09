@@ -20,10 +20,13 @@ class CustomerRegistration extends Model
         'email',
         'phone',
         'country',
-        'cities'
+        'cities',
+        'categories'
     ];
 
     protected $casts = [
-        'cities' => 'array'
+        'cities' => 'array',
+        'categories' => 'array'
     ];
+
 }

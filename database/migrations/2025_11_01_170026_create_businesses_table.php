@@ -13,7 +13,6 @@ return new class extends Migration
     {
         Schema::create('businesses', function (Blueprint $table) {
            $table->uuid('business_id')->primary();
-            // 👇 Clave foránea correcta usando UUID
             $table->uuid('category_id');
             $table
                 ->foreign('category_id')
@@ -43,10 +42,10 @@ return new class extends Migration
             $table->json('tags')->nullable();
             $table->string('status')->default('pending');
             $table->json('schedule')->nullable();
-            $table->boolean('premium')->default(false);
             $table->json('social_media')->nullable();
             $table->decimal('lat', 10, 7)->nullable();
             $table->decimal('lng', 10, 7)->nullable();
+            $table->softDeletes();
             $table->timestamps();
         });
     }

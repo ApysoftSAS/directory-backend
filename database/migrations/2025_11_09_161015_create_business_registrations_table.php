@@ -41,10 +41,11 @@ return new class extends Migration
             $table->string('logo')->nullable();
             $table->json('images')->nullable();
             $table->string('status')->default('pending');
-            $table->string('schedule')->nullable();
+            $table->json('schedule')->nullable();
             $table->json('social_media')->nullable();
             $table->decimal('lat', 10, 7)->nullable();
             $table->decimal('lng', 10, 7)->nullable();
+            $table->softDeletes();
             $table->timestamps();
         });
     }

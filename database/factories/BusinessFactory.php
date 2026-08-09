@@ -28,6 +28,8 @@ class BusinessFactory extends Factory
         // 4️⃣ Tags reales
         $tagIds = Tags::pluck('tag_id')->toArray();
 
+        
+
         return [
             'business_id' => Str::uuid(),
 
@@ -45,9 +47,13 @@ class BusinessFactory extends Factory
             'whatsapp' => '+57 ' . $this->faker->numerify('3## #######'),
             'email' => $this->faker->companyEmail,
             'website' => $this->faker->url,
-            'logo' => null,
-            'images' => [],
+            'logo' => $this->faker->imageUrl(300, 300, 'business', true, 'logo'),
 
+            'images' => [
+                $this->faker->imageUrl(800, 600, 'business', true),
+                $this->faker->imageUrl(800, 600, 'office', true),
+                $this->faker->imageUrl(800, 600, 'shop', true),
+            ],
             'tags' => $this->faker->randomElements($tagIds, rand(1, 3)),
 
             'status' => 'approved',
@@ -61,8 +67,6 @@ class BusinessFactory extends Factory
                 ['day' => 'Sábado', 'open' => '08:00', 'close' => '23:00'],
                 ['day' => 'Domingo', 'open' => '08:00', 'close' => '18:00'],
             ],
-
-            'premium' => $this->faker->boolean(20),
 
             'social_media' => [
                 ['platform' => 'facebook', 'url' => $this->faker->url],

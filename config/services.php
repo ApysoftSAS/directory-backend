@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    'wompi' => [
+        'integrity_secret' => env('WOMPI_INTEGRITY_SECRET'),
+    ],
+
+
 ];

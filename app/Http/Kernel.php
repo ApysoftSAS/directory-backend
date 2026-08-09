@@ -18,6 +18,8 @@ class Kernel extends HttpKernel
         // Otros middlewares...
         'jwt.auth' => \App\Http\Middleware\JwtMiddleware::class,
         'jwt.verify' => \App\Http\Middleware\JwtMiddleware::class,
+        'premium' => \App\Http\Middleware\CheckPremium::class,
+
     ];
 
     // Otros métodos y propiedades...

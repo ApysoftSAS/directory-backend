@@ -22,15 +22,21 @@ class DatabaseSeeder extends Seeder
             CategorySeeder::class,
             PopupSeeder::class,
             SiteConfigSeeder::class,
-            ReviewSeeder::class,
             RoleSeeder::class,
             ModuleSeeder::class,
             ModuleRoleSeeder::class,
             UserRoleSeeder::class,
             TagsSeeder::class,
+            PlanSeeder::class,
             BusinessSeeder::class,
             CategoriesInteractionSeeder::class,
-           // BusinessRegistrationSeeder::class,
+            BannerSiteSeeder::class,
+            BusinessBranchesSeeder::class,
+            VerifiedReviewBusinessSeeder::class,
+            BusinessRegistrationSeeder::class,
+            BusinessSubscriptionSeeder::class,
+            PlanDiscountSeeder::class,
+            PaymentSeeder::class,
         ]);
     }
 }

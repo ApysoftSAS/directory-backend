@@ -9,6 +9,6 @@ class BusinessSeeder extends Seeder
 {
     public function run(): void
     {
-        Business::factory()->count(20000)->create();
+        Business::factory()->count(1000)->create();
     }
 }

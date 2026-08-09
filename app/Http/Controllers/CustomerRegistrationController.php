@@ -3,12 +3,18 @@
 namespace App\Http\Controllers;
 
 use App\Models\CustomerRegistration;
+use App\Models\Category;
 use Illuminate\Http\Request;
 use App\Models\City;
 use App\Utils\AesUtil;
+use Illuminate\Http\JsonResponse;
+use App\Traits\ApiResponse;
+use Illuminate\Support\Facades\Log;
+
 
 class CustomerRegistrationController extends Controller
 {
+    use ApiResponse;
     /**
      * Listar todos los registros
      */
@@ -20,55 +26,53 @@ class CustomerRegistrationController extends Controller
     /**
      * Guardar un registro nuevo
      */
-    public function store(Request $request)
+    public function store(Request $request):JsonResponse
     {
-
         $request->validate([
             'data' => 'required|string',
             'iv'   => 'required|string',
         ]);
 
-        $aesUtil = new AesUtil(); // igual que en login
+        $aesUtil = new AesUtil();
         $payload = $aesUtil->decryptPayload(
             $request->input('data'),
             $request->input('iv')
         );
 
         if (!$payload) {
-            return response()->json([
-                'error' => 'No se pudo descifrar la información.'
-            ], 400);
+            return $this->badRequest('No se pudo descifrar la información.');
         }
+        Log::info('Datos validados:', $payload);
 
         try {
             $validated = validator($payload, [
-                'name'    => 'required|string|max:255',
-                'email'   => 'required|email|max:255|unique:customer_registrations,email',
-                'phone'   => 'required|string|max:20',
-                'country' => 'required|uuid|exists:countries,country_id',
-                'cities'  => 'required|array|min:1',
-                'cities.*' => 'required|uuid|exists:cities,city_id',
+                'name'         => 'required|string|max:255',
+                'email'        => 'required|email|max:255|unique:customer_registrations,email',
+                'phone'        => 'required|string|max:20',
+                'country'      => 'required|uuid|exists:countries,country_id',
+                'cities'       => 'required|array|min:1',
+                'cities.*'     => 'required|uuid|exists:cities,city_id',
+                'categories'   => 'required|array|min:1',
+                'categories.*' => 'required|uuid|exists:categories,category_id',
             ])->validate();
         } catch (\Illuminate\Validation\ValidationException $e) {
-            return response()->json([
-                'errors' => $e->errors()
-            ], 422);
+            return $this->validationError($e->errors());
         }
 
-        // 3️⃣ Crear registro
+        // Crear registro
         $customer = CustomerRegistration::create($validated);
 
-        // 4️⃣ Buscar ciudades por los IDs enviados
+        // Traer detalles de ciudades y categorías
         $citiesInfo = City::whereIn('city_id', $validated['cities'])
             ->get(['city_id as id', 'name']);
 
-        // 5️⃣ Adjuntarlas a la respuesta
-        $customer->cities = $citiesInfo;
+        $categoriesInfo = Category::whereIn('category_id', $validated['categories'])
+            ->get(['category_id as id', 'name']);
 
-        return response()->json([
-            'message' => 'Registro creado exitosamente',
-            'data'    => $customer
-        ], 201);
+        $customer->cities = $citiesInfo;
+        $customer->categories = $categoriesInfo;
+
+        return $this->created('Registro creado exitosamente', $customer);
     }
 
     /**

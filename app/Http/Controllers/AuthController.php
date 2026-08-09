@@ -9,6 +9,7 @@ use Tymon\JWTAuth\Exceptions\TokenExpiredException;
 use App\Models\User;
 use App\Utils\AesUtil;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Http\JsonResponse;
 
 class AuthController extends Controller
 {
@@ -18,7 +19,7 @@ class AuthController extends Controller
     // Duración del bloqueo temporal (minutos)
     protected $lockMinutes = 15;
 
-    public function login(Request $request)
+    public function login(Request $request):JsonResponse
     {
         $request->validate([
             'data' => 'required|string',
