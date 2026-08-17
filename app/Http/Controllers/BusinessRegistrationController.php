@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use App\Traits\ApiResponse;
 use App\Utils\AesUtil;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Storage;
 
 class BusinessRegistrationController extends Controller
 {
@@ -33,10 +34,14 @@ class BusinessRegistrationController extends Controller
     {
         // Validar que lleguen los campos encriptados
         $request->validate([
-            'data' => 'required|string',
-            'iv'   => 'required|string',
+            'data'     => 'required|string',
+            'iv'       => 'required|string',
+            'photos'   => 'nullable|array|max:6',
+            'photos.*' => 'image|mimes:jpeg,jpg,png,webp|max:5120',
+        ], [
+            'photos.max'   => 'Solo puedes subir un máximo de 6 fotos.',
+            'photos.*.max' => 'Cada imagen debe pesar menos de 5MB.',
         ]);
-
         // Desencriptar payload
         $aesUtil = new AesUtil();
         $payload = $aesUtil->decryptPayload($request->input('data'), $request->input('iv'));
@@ -98,14 +103,24 @@ class BusinessRegistrationController extends Controller
             'city_id'    => $validated['city_id'],
         ])->first();
 
-        if ($duplicate) {
-            return $this->conflict(
-                "Ya existe una empresa registrada con estos datos.",
-                ['existing_business_id' => $duplicate->business_id]
-            );
-        }
+       if ($duplicate) {
+        return $this->conflict(
+            "Ya existe una empresa registrada con estos datos.",
+            ['existing_business_id' => $duplicate->business_id]
+        );
+    }
 
-        $validated['status'] = 'pending';
+    // ► GUARDAR IMÁGENES
+    $images = [];
+    if ($request->hasFile('photos')) {
+        foreach ($request->file('photos') as $photo) {
+            $path = $photo->store('businesses', 'public');
+            $images[] = Storage::disk('public')->url($path);
+        }
+    }
+    $validated['images'] = $images;
+
+    $validated['status'] = 'pending';
 
         // Crear negocio
         try {
