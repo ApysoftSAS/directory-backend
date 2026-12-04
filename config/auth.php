@@ -40,9 +40,23 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],*/
+
+        // Panel administrativo y negocios
         'api' => [
             'driver' => 'jwt',
             'provider' => 'users',
+        ],
+
+        // Usuarios finales (consumidores)
+        'app' => [
+            'driver' => 'jwt',
+            'provider' => 'app_users',
+        ],
+
+        // Validadores de sucursal
+        'validator' => [
+            'driver' => 'jwt',
+            'provider' => 'validators',
         ],
     ],
 
@@ -66,15 +80,18 @@ return [
     'providers' => [
         'users' => [
             'driver' => 'eloquent',
-            //'model' => env('AUTH_MODEL', App\Models\User::class),
             'model' => App\Models\User::class,
-
         ],
 
-        // 'users' => [
-        //     'driver' => 'database',
-        //     'table' => 'users',
-        // ],
+        'app_users' => [
+            'driver' => 'eloquent',
+            'model' => App\Models\AppUser::class,
+        ],
+
+        'validators' => [
+            'driver' => 'eloquent',
+            'model' => App\Models\BranchValidator::class,
+        ],
     ],
 
     /*

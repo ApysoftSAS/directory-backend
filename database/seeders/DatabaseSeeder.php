@@ -37,6 +37,12 @@ class DatabaseSeeder extends Seeder
             BusinessSubscriptionSeeder::class,
             PlanDiscountSeeder::class,
             PaymentSeeder::class,
+
+            // Fases Ubiky
+            PlanLimitsSeeder::class,
+            PlatformSettingsSeeder::class,
+            RedemptionSettingsSeeder::class,
+            DemoUsersSeeder::class,
         ]);
     }
 }

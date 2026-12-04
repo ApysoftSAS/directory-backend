@@ -23,6 +23,18 @@ class JwtMiddleware
         }
 
         try {
+            // Verificar que el token pertenece al guard correcto.
+            // Sin esto, un token de consumidor (guard=app) o validador
+            // (guard=validator) podria autenticarse en el panel.
+            $payload = JWTAuth::setToken($token)->getPayload();
+            $tokenGuard = $payload->get('guard', 'api');
+
+            if ($tokenGuard !== 'api') {
+                return response()->json([
+                    'error' => 'Este token no corresponde a una cuenta del panel.',
+                ], 403);
+            }
+
             // Autenticar token
             $user = JWTAuth::setToken($token)->authenticate();
 

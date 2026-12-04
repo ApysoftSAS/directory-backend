@@ -11,7 +11,7 @@ use Tymon\JWTAuth\Contracts\JWTSubject;
 
 class User extends Authenticatable implements JWTSubject
 {
-    use HasFactory, Notifiable, HasUuids;
+    use HasFactory, Notifiable, HasUuids, \App\Models\Concerns\HasRolesAndModules;
 
     protected $table = 'users';
 
@@ -98,6 +98,7 @@ class User extends Authenticatable implements JWTSubject
             ->values();
 
         return [
+            'guard'   => 'api',
             'user_id' => $this->user_id,
             'name'    => $this->name,
             'email'   => $this->email,

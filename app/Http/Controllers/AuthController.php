@@ -134,6 +134,24 @@ class AuthController extends Controller
 
     public function me()
     {
-        return response()->json(auth('api')->user());
+        $user = auth('api')->user();
+
+        if (! $user) {
+            return response()->json(['error' => 'No autenticado.'], 401);
+        }
+
+        $user->load('roles');
+
+        return response()->json([
+            'user_id' => $user->user_id,
+            'name'    => $user->name,
+            'email'   => $user->email,
+            'status'  => $user->status,
+            'roles'   => $user->roles->pluck('name')->values(),
+            'scopes'  => $user->allModules()
+                ->where('active', 1)
+                ->map(fn ($m) => "module:{$m->name};{$m->url}")
+                ->values(),
+        ]);
     }
 }
